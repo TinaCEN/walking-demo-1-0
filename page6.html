@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>APP 第六页 - Find</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Pixelify Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        
+        .app-container {
+            width: 402px;
+            height: 874px;
+            position: relative;
+            background: white;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            border-radius: 40px;
+            overflow: hidden;
+            margin: 20px;
+        }
+        
+        .background-gradient {
+            width: 402px;
+            height: 1496px;
+            position: absolute;
+            left: 0;
+            top: 0;
+            background: linear-gradient(180deg, #E0F7FA 0%, #B2EBF2 100%), white;
+        }
+        
+        /* 顶部标题栏 */
+        .header {
+            width: 370.01px;
+            height: 55.98px;
+            position: absolute;
+            left: 15.99px;
+            top: 15.99px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .back-btn {
+            width: 37.01px;
+            height: 41.83px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .back-btn:hover {
+            transform: translateX(-4px);
+        }
+        
+        .back-btn:active {
+            transform: translateX(2px);
+        }
+        
+        .title-section {
+            flex: 1;
+            margin-left: 15px;
+        }
+        
+        .main-title {
+            font-size: 26px;
+            font-family: 'Pixelify Sans', cursive;
+            font-weight: 400;
+            background: linear-gradient(180deg, #4A5565 0%, #4A5565 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            font-size: 14px;
+            font-family: 'Jersey 25', cursive;
+            font-weight: 400;
+            background: linear-gradient(180deg, #4A5565 0%, #4A5565 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .counter {
+            width: 106px;
+            height: 40px;
+            background: white;
+            box-shadow: 0px 2px 8px rgba(0, 0, 0, 0.10), 4px 4px 0px rgba(0, 0, 0, 0.15);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .counter-icon {
+            width: 24px;
+            height: 24px;
+        }
+        
+        .counter-text {
+            font-size: 16px;
+            font-family: 'Jersey 20', cursive;
+            font-weight: 400;
+            background: linear-gradient(180deg, #4A5565 0%, #4A5565 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* 筛选标签 */
+        .filter-tabs {
+            width: 306px;
+            height: 40px;
+            position: absolute;
+            left: 15.99px;
+            top: 87.96px;
+            display: flex;
+            gap: 4px;
+            overflow: hidden;
+        }
+        
+        .filter-tab {
+            height: 37px;
+            padding: 0 16px;
+            background: white;
+            box-shadow: 0px 1px 4px rgba(0, 0, 0, 0.08), 2px 2px 0px rgba(0, 0, 0, 0.10);
+            border-radius: 2px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 16px;
+            font-family: 'Pixelify Sans', cursive;
+            font-weight: 700;
+            background: linear-gradient(180deg, #4A5565 0%, #4A5565 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .filter-tab.active {
+            background: #DBC693;
+            color: white;
+            -webkit-text-fill-color: white;
+        }
+        
+        .filter-tab:hover:not(.active) {
+            transform: translateY(-2px);
+            box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.08), 2px 4px 0px rgba(0, 0, 0, 0.10);
+        }
+        
+        /* 地点列表 */
+        .locations-container {
+            width: 370.01px;
+            height: 1311.79px;
+            position: absolute;
+            left: 16px;
+            top: 152px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding-right: 8px;
+        }
+        
+        .locations-container::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        .locations-container::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 2px;
+        }
+        
+        .locations-container::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 2px;
+        }
+        
+        /* 地点卡片 */
+        .location-card {
+            width: 370.01px;
+            height: 315.95px;
+            margin-bottom: 16px;
+            background: white;
+            box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .location-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0px 8px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .location-card.locked {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+        
+        .location-card.locked:hover {
+            transform: none;
+            box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .location-image {
+            width: 370.01px;
+            height: 192px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .location-img {
+            width: 371px;
+            height: 265px;
+            position: absolute;
+            left: 0;
+            top: -55px;
+            object-fit: cover;
+        }
+        
+        .favorite-btn {
+            position: absolute;
+            right: 16px;
+            top: 19.06px;
+            cursor: pointer;
+            width: 24px;
+            height: 24px;
+            transition: all 0.2s ease;
+        }
+        
+        .favorite-btn:hover {
+            transform: scale(1.2);
+        }
+        
+        .favorite-btn.active {
+            filter: drop-shadow(0 0 8px #FF5252);
+        }
+        
+        .difficulty-badge {
+            position: absolute;
+            left: 12.01px;
+            top: 12.06px;
+            height: 30px;
+            padding: 0 12px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0px 1px 4px rgba(0, 0, 0, 0.08), 2px 2px 0px rgba(0, 0, 0, 0.10);
+        }
+        
+        .difficulty-badge.easy {
+            background: #FFD54F;
+        }
+        
+        .difficulty-badge.medium {
+            background: #FF8A50;
+        }
+        
+        .difficulty-badge.hard {
+            background: #E53935;
+        }
+        
+        .difficulty-badge.locked {
+            background: #424242;
+        }
+        
+        .difficulty-text {
+            font-size: 14px;
+            font-family: 'Pixelify Sans', cursive;
+            font-weight: 700;
+            background: linear-gradient(180deg, #4A5565 0%, #4A5565 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .difficulty-text.locked {
+            -webkit-text-fill-color: white;
+            background: linear-gradient(180deg, white 0%, white 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+        
+        .location-info {
+            width: 370.01px;
+            height: 123.95px;
+            padding: 15.99px;
+            background: linear-gradient(180deg, #B2EBF2 0%, white 100%), rgba(255, 255, 255, 0.20);
+        }
+        
+        .location-name {
+            width: 338.03px;
+            height: 27.99px;
+            margin-bottom: 8px;
+        }
+        
+        .location-name-text {
+            font-size: 24px;
+            font-family: 'Pixelify Sans', cursive;
+            font-weight: 500;
+            background: linear-gradient(180deg, #1E2939 0%, #1E2939 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .location-description {
+            width: 338.03px;
+            height: 19.99px;
+            margin-bottom: 8px;
+            overflow: hidden;
+        }
+        
+        .location-description-text {
+            font-size: 12px;
+            font-family: 'Jersey 20', cursive;
+            font-weight: 400;
+            background: linear-gradient(180deg, #6A7282 0%, #6A7282 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.4;
+        }
+        
+        .location-stats {
+            width: 338.03px;
+            height: 27.99px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .location-icon {
+            width: 24px;
+            height: 24px;
+        }
+        
+        .biodiversity-info {
+            font-size: 10px;
+            font-family: 'Pixelify Sans', cursive;
+            font-weight: 400;
+            text-align: right;
+            line-height: 1.2;
+        }
+        
+        .biodiversity-info .normal {
+            background: linear-gradient(180deg, #ADADAD 0%, #ADADAD 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .biodiversity-info .highlight {
+            background: linear-gradient(180deg, #DBC693 0%, #DBC693 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* 锁定状态 */
+        .locked-overlay {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .lock-icon {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 10px;
+        }
+        
+        .locked-text {
+            font-size: 18px;
+            font-family: 'Jersey 20', cursive;
+            font-weight: 400;
+            background: linear-gradient(180deg, white 0%, white 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+        }
+        
+        /* 地点详情弹窗 */
+        .location-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+        
+        .location-modal-overlay.active {
+            display: flex;
+        }
+        
+        .location-modal {
+            width: 320px;
+            max-width: 90vw;
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            position: relative;
+            animation: modal-pop 0.25s ease-out;
+        }
+        
+        .location-modal-header {
+            position: relative;
+            height: 160px;
+            overflow: hidden;
+        }
+        
+        .location-modal-header img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .location-modal-badge {
+            position: absolute;
+            left: 12px;
+            top: 12px;
+            padding: 4px 10px;
+            border-radius: 4px;
+            background: #FFD54F;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+            font-size: 12px;
+            font-family: 'Pixelify Sans', cursive;
+            font-weight: 700;
+        }
+        
+        .location-modal-close {
+            position: absolute;
+            right: 10px;
+            top: 10px;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(0, 0, 0, 0.55);
+            color: #ffffff;
+            font-size: 18px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        .location-modal-body {
+            padding: 14px 16px 16px;
+        }
+        
+        .location-modal-title {
+            font-size: 20px;
+            font-family: 'Pixelify Sans', cursive;
+            font-weight: 500;
+            background: linear-gradient(180deg, #1E2939 0%, #1E2939 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 4px;
+        }
+        
+        .location-modal-subtitle {
+            font-size: 14px;
+            font-family: 'Jersey 20', cursive;
+            background: linear-gradient(180deg, #6A7282 0%, #6A7282 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+        
+        .location-modal-text {
+            font-size: 12px;
+            font-family: 'Jersey 20', cursive;
+            line-height: 1.4;
+            color: #4A5565;
+            margin-bottom: 12px;
+        }
+        
+        .location-modal-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .location-modal-meta {
+            font-size: 11px;
+            font-family: 'Pixelify Sans', cursive;
+            color: #6A7282;
+        }
+        
+        .location-modal-meta span {
+            display: block;
+        }
+        
+        .location-modal-primary {
+            padding: 8px 16px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-family: 'Pixelify Sans', cursive;
+            font-weight: 700;
+            background: linear-gradient(180deg, #43D1CA 0%, #24B0A4 100%);
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15), 2px 3px 0 rgba(0, 0, 0, 0.25);
+        }
+        
+        .location-modal-primary:active {
+            transform: translateY(1px);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15), 1px 2px 0 rgba(0, 0, 0, 0.2);
+        }
+        
+        @keyframes modal-pop {
+            0% {
+                transform: translateY(16px) scale(0.94);
+                opacity: 0;
+            }
+            100% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .app-container {
+                width: 100vw;
+                height: 100vh;
+                max-width: 402px;
+                max-height: 874px;
+                border-radius: 0;
+                margin: 0;
+            }
+            
+            .background-gradient {
+                width: 100%;
+                height: 100%;
+            }
+        }
+        
+        /* 添加Google Fonts */
+        @import url('https://fonts.googleapis.com/css2?family=Jersey+20&family=Jersey+25&family=Inter:wght@400&family=Pixelify+Sans:wght@400;500;700&display=swap');
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 背景渐变 -->
+        <div class="background-gradient"></div>
+        
+        <!-- 顶部标题栏 -->
+        <div class="header">
+            <div class="back-btn" onclick="goBack()">
+                <img src="./assets/CodeBubbyAssets/29_1068/1.svg" alt="返回" width="37" height="42">
+            </div>
+            <div class="title-section">
+                <div class="main-title">Find</div>
+                <div class="subtitle">Discovering Hong Kong's biodiversity</div>
+            </div>
+            <div class="counter">
+                <img class="counter-icon" src="./assets/CodeBubbyAssets/29_1068/2.svg" alt="计数">
+                <div class="counter-text" id="counterText">0/5</div>
+            </div>
+        </div>
+        
+        <!-- 筛选标签 -->
+        <div class="filter-tabs">
+            <button class="filter-tab active" onclick="filterLocations('all', this)">ALL</button>
+            <button class="filter-tab" onclick="filterLocations('easy', this)">EASY</button>
+            <button class="filter-tab" onclick="filterLocations('medium', this)">MEDIUM</button>
+            <button class="filter-tab" onclick="filterLocations('hard', this)">HARD</button>
+        </div>
+        
+        <!-- 地点列表 -->
+        <div class="locations-container" id="locationsContainer">
+            <!-- 圆角洲公园 -->
+            <div class="location-card" data-difficulty="easy" data-location-id="1">
+                <div class="location-image">
+                    <img class="location-img" src="./assets/CodeBubbyAssets/29_1068/12.png" alt="圆角洲公园">
+                    <img class="favorite-btn" src="./assets/CodeBubbyAssets/29_1068/3.svg" alt="收藏" onclick="toggleFavorite(this, 1)">
+                    <div class="difficulty-badge easy">
+                        <div class="difficulty-text">EASY</div>
+                    </div>
+                </div>
+                <div class="location-info">
+                    <div class="location-name">
+                        <div class="location-name-text">Yuen Chau Kok Park</div>
+                    </div>
+                    <div class="location-description">
+                        <div class="location-description-text">Yuen Chau Kok Park in Sha Tin is built around a hill that offers a modest hike for those pressed for time or feeling a little intimidated by the mountains.</div>
+                    </div>
+                    <div class="location-stats">
+                        <img class="location-icon" src="./assets/CodeBubbyAssets/29_1068/4.svg" alt="位置">
+                        <div class="biodiversity-info">
+                            <span class="normal">Contains over </span>
+                            <span class="highlight">10</span>
+                            <span class="normal"> kinds of animals and plants</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 白石角海滨长廊 -->
+            <div class="location-card" data-difficulty="easy" data-location-id="2">
+                <div class="location-image">
+                    <img class="location-img" src="./assets/CodeBubbyAssets/29_1068/13.png" alt="白石角海滨长廊">
+                    <img class="favorite-btn" src="./assets/CodeBubbyAssets/29_1068/5.svg" alt="收藏" onclick="toggleFavorite(this, 2)">
+                    <div class="difficulty-badge easy">
+                        <div class="difficulty-text">EASY</div>
+                    </div>
+                </div>
+                <div class="location-info">
+                    <div class="location-name">
+                        <div class="location-name-text">Pak Shek Kok Promenade</div>
+                    </div>
+                    <div class="location-description">
+                        <div class="location-description-text">The Pak Shek Kok waterfront promenade stretches approximately 2 kilometers, featuring a 9.5-meter-wide pedestrian walkway along the coast.</div>
+                    </div>
+                    <div class="location-stats">
+                        <img class="location-icon" src="./assets/CodeBubbyAssets/29_1068/6.svg" alt="位置">
+                        <div class="biodiversity-info">
+                            <span class="normal">Contains over </span>
+                            <span class="highlight">10</span>
+                            <span class="normal"> kinds of animals and plants</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 红梅谷教育径 -->
+            <div class="location-card" data-difficulty="medium" data-location-id="3">
+                <div class="location-image">
+                    <img class="location-img" src="./assets/CodeBubbyAssets/29_1068/14.png" alt="红梅谷教育径">
+                    <img class="favorite-btn" src="./assets/CodeBubbyAssets/29_1068/7.svg" alt="收藏" onclick="toggleFavorite(this, 3)">
+                    <div class="difficulty-badge medium">
+                        <div class="difficulty-text">MEDIUM</div>
+                    </div>
+                </div>
+                <div class="location-info">
+                    <div class="location-name">
+                        <div class="location-name-text">Hung Mui Kuk Hiking Tail</div>
+                    </div>
+                    <div class="location-description">
+                        <div class="location-description-text">This area used to be famous for its abundant bayberry trees during spring and summer, hence its name.</div>
+                    </div>
+                    <div class="location-stats">
+                        <img class="location-icon" src="./assets/CodeBubbyAssets/29_1068/8.svg" alt="位置">
+                        <div class="biodiversity-info">
+                            <span class="normal">Contains over </span>
+                            <span class="highlight">10</span>
+                            <span class="normal"> kinds of animals and plants</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 道风山（锁定状态） -->
+            <div class="location-card locked" data-difficulty="hard" data-location-id="4">
+                <div class="location-image">
+                    <img class="location-img" src="./assets/CodeBubbyAssets/29_1068/15.png" alt="道风山" style="filter: brightness(0.5);">
+                    <div class="locked-overlay">
+                        <img class="lock-icon" src="./assets/CodeBubbyAssets/29_1068/10.svg" alt="锁定">
+                        <div class="locked-text">Need 5.5km to open</div>
+                    </div>
+                </div>
+                <div class="location-info">
+                    <div class="location-name">
+                        <div class="location-name-text" style="opacity: 0.6;">Tao Fong Shan</div>
+                    </div>
+                    <div class="location-description">
+                        <div class="location-description-text" style="opacity: 0.6;">Built in 1930, the complex is now a Grade II historic building in Hong Kong, and a 12-meter-high cross stands on its east side, is a landmark of the area.</div>
+                    </div>
+                    <div class="location-stats">
+                        <img class="location-icon" src="./assets/CodeBubbyAssets/29_1068/11.svg" alt="位置" style="opacity: 0.6;">
+                        <div class="biodiversity-info">
+                            <span class="normal">Contains over </span>
+                            <span class="highlight">10</span>
+                            <span class="normal"> kinds of animals and plants</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 地点详情弹窗（Yuen Chau Kok Park） -->
+        <div class="location-modal-overlay" id="locationModal">
+            <div class="location-modal" role="dialog" aria-modal="true" aria-labelledby="locationModalTitle">
+                <div class="location-modal-header">
+                    <img src="./assets/CodeBubbyAssets/29_1068/12.png" alt="Yuen Chau Kok Park 预览图">
+                    <div class="location-modal-badge">EASY · 1.5 km</div>
+                    <button class="location-modal-close" type="button" onclick="closeLocationModal()">×</button>
+                </div>
+                <div class="location-modal-body">
+                    <div id="locationModalTitle" class="location-modal-title">Yuen Chau Kok Park</div>
+                    <div class="location-modal-subtitle">圆洲角公园 · Sha Tin</div>
+                    <div class="location-modal-text">
+                        Yuen Chau Kok Park in Sha Tin is built around a small hill and offers a gentle trail, perfect for families and beginners who want a quick escape into nature.
+                    </div>
+                    <div class="location-modal-footer">
+                        <div class="location-modal-meta">
+                            <span>• 約 45 mins walk</span>
+                            <span>• &gt;10 种动植物可观察</span>
+                        </div>
+                        <button class="location-modal-primary" type="button" onclick="startLocationRoute(1)">
+                            LET'S GO
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 当前筛选条件
+        let currentFilter = 'all';
+        let favoriteCount = 0;
+        const maxFavorites = 5;
+        
+        // 页面加载完成后的初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('APP第六页（Find）加载完成');
+            initializePage();
+        });
+        
+        function initializePage() {
+            // 从localStorage读取收藏数据
+            const favorites = JSON.parse(localStorage.getItem('favoriteLocations') || '[]');
+            favoriteCount = favorites.length;
+            updateCounter();
+            
+            // 恢复收藏状态
+            favorites.forEach(id => {
+                const favoriteBtn = document.querySelector(`[data-location-id="${id}"] .favorite-btn`);
+                if (favoriteBtn) {
+                    favoriteBtn.src = './assets/CodeBubbyAssets/29_1068/9.svg';
+                    favoriteBtn.classList.add('active');
+                }
+            });
+        }
+        
+        // 返回上一页
+        function goBack() {
+            console.log('返回第五页');
+            window.location.href = 'page5.html';
+        }
+        
+        // 筛选地点
+        function filterLocations(difficulty, button) {
+            console.log('筛选难度:', difficulty);
+            
+            // 更新按钮状态
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            button.classList.add('active');
+            
+            currentFilter = difficulty;
+            
+            // 显示/隐藏卡片
+            const cards = document.querySelectorAll('.location-card');
+            cards.forEach(card => {
+                const cardDifficulty = card.getAttribute('data-difficulty');
+                
+                if (difficulty === 'all' || cardDifficulty === difficulty) {
+                    card.style.display = 'block';
+                    // 添加淡入动画
+                    card.style.opacity = '0';
+                    setTimeout(() => {
+                        card.style.opacity = '1';
+                    }, 100);
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+        
+        // 切换收藏状态
+        function toggleFavorite(button, locationId) {
+            console.log('切换收藏状态:', locationId);
+            
+            const favorites = JSON.parse(localStorage.getItem('favoriteLocations') || '[]');
+            const isCurrentlyFavorite = favorites.includes(locationId);
+            
+            if (isCurrentlyFavorite) {
+                // 取消收藏
+                const index = favorites.indexOf(locationId);
+                favorites.splice(index, 1);
+                favoriteCount--;
+                
+                button.src = `./assets/CodeBubbyAssets/29_1068/${locationId * 2 + 1}.svg`;
+                button.classList.remove('active');
+                
+                // 显示取消收藏提示
+                showNotification('已取消收藏', 'info');
+            } else {
+                // 添加收藏
+                if (favoriteCount >= maxFavorites) {
+                    showNotification('最多只能收藏5个地点', 'warning');
+                    return;
+                }
+                
+                favorites.push(locationId);
+                favoriteCount++;
+                
+                button.src = './assets/CodeBubbyAssets/29_1068/9.svg';
+                button.classList.add('active');
+                
+                // 显示收藏成功提示
+                showNotification('收藏成功！', 'success');
+            }
+            
+            // 保存到localStorage
+            localStorage.setItem('favoriteLocations', JSON.stringify(favorites));
+            
+            // 更新计数器
+            updateCounter();
+            
+            // 检查是否达到上限
+            if (favoriteCount === maxFavorites) {
+                setTimeout(() => {
+                    showNotification('恭喜！已收藏5个地点，解锁新功能！', 'achievement');
+                }, 500);
+            }
+        }
+        
+        // 更新计数器
+        function updateCounter() {
+            const counterText = document.getElementById('counterText');
+            counterText.textContent = `${favoriteCount}/${maxFavorites}`;
+            
+            // 达到上限时高亮显示
+            if (favoriteCount === maxFavorites) {
+                counterText.style.background = 'linear-gradient(180deg, #FFD54F 0%, #FFCA28 100%)';
+                counterText.style.webkitBackgroundClip = 'text';
+                counterText.style.webkitTextFillColor = 'transparent';
+                counterText.style.backgroundClip = 'text';
+            }
+        }
+        
+        // 显示通知
+        function showNotification(message, type = 'info') {
+            // 创建通知元素
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                padding: 12px 24px;
+                border-radius: 8px;
+                font-size: 14px;
+                font-family: 'Pixelify Sans', cursive;
+                font-weight: 500;
+                z-index: 1000;
+                transition: all 0.3s ease;
+                opacity: 0;
+                pointer-events: none;
+            `;
+            
+            // 根据类型设置样式
+            switch(type) {
+                case 'success':
+                    notification.style.background = 'linear-gradient(180deg, #4CAF50 0%, #388E3C 100%)';
+                    notification.style.color = 'white';
+                    break;
+                case 'warning':
+                    notification.style.background = 'linear-gradient(180deg, #FF9800 0%, #F57C00 100%)';
+                    notification.style.color = 'white';
+                    break;
+                case 'achievement':
+                    notification.style.background = 'linear-gradient(180deg, #FFD54F 0%, #FFCA28 100%)';
+                    notification.style.color = '#1E2939';
+                    break;
+                default:
+                    notification.style.background = 'linear-gradient(180deg, #4A5565 0%, #1E2939 100%)';
+                    notification.style.color = 'white';
+            }
+            
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            // 显示动画
+            setTimeout(() => {
+                notification.style.opacity = '1';
+                notification.style.top = '40px';
+            }, 100);
+            
+            // 自动隐藏
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.top = '20px';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+        
+        // 点击地点卡片
+        document.addEventListener('click', function(e) {
+            const card = e.target.closest('.location-card');
+            if (card && !card.classList.contains('locked') && !e.target.classList.contains('favorite-btn')) {
+                const locationId = card.getAttribute('data-location-id');
+                const locationName = card.querySelector('.location-name-text').textContent;
+                
+                console.log('点击地点:', locationId, locationName);
+                
+                // 第一个地点（Yuen Chau Kok Park）弹出详情弹窗，其它保持原行为
+                if (locationId === '1') {
+                    openLocationModal(locationId);
+                } else {
+                    showLocationDetail(locationId, locationName);
+                }
+            }
+        });
+        
+        // 显示地点详情（仍然用于其它地点跳转）
+        function showLocationDetail(locationId, locationName) {
+            console.log('跳转到详情页:', locationId, locationName);
+            
+            // 保存当前查看的地点ID
+            localStorage.setItem('currentLocationId', locationId);
+            
+            // 跳转到详情页面
+            window.location.href = 'location-detail.html';
+        }
+        
+        // 打开地点弹窗（当前只针对 id=1）
+        function openLocationModal(locationId) {
+            const modal = document.getElementById('locationModal');
+            if (!modal) return;
+            
+            modal.classList.add('active');
+        }
+        
+        // 关闭地点弹窗
+        function closeLocationModal() {
+            const modal = document.getElementById('locationModal');
+            if (!modal) return;
+            
+            modal.classList.remove('active');
+        }
+        
+        // 点击遮罩空白区域关闭弹窗
+        document.getElementById('locationModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeLocationModal();
+            }
+        });
+        
+        // ESC 键关闭弹窗
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeLocationModal();
+            }
+        });
+        
+        // 点击 LET'S GO 跳转到 App 内的路线页面
+        function startLocationRoute(locationId) {
+            console.log('开始地点路线:', locationId);
+            closeLocationModal();
+            // 记录当前地点，并跳转到本 App 的路线详情页
+            localStorage.setItem('currentLocationId', locationId);
+            window.location.href = 'location-route.html';
+        }
+        
+        // 监听滚动事件，实现无限滚动效果
+        let isLoading = false;
+        document.getElementById('locationsContainer').addEventListener('scroll', function() {
+            const container = this;
+            const scrollTop = container.scrollTop;
+            const scrollHeight = container.scrollHeight;
+            const clientHeight = container.clientHeight;
+            
+            // 滚动到底部时加载更多
+            if (scrollTop + clientHeight >= scrollHeight - 100 && !isLoading) {
+                // 这里可以实现加载更多地点
+                console.log('滚动到底部，可以加载更多');
+            }
+        });
+    </script>
+</body>
+</html>

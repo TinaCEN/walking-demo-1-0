@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>APP 商店 - Shop</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Pixelify Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        
+        .app-container {
+            width: 402px;
+            height: 874px;
+            position: relative;
+            background: #DDF7FA;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            border-radius: 40px;
+            overflow: hidden;
+            margin: 20px;
+        }
+        
+        .background {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, #B1E4FF 0%, #FFEFD6 55%, #FFF7EB 100%);
+        }
+        
+        /* 顶部导航栏 */
+        .header {
+            position: absolute;
+            left: 16px;
+            right: 16px;
+            top: 18px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .back-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        .back-btn img {
+            width: 24px;
+            height: 24px;
+        }
+        
+        .header-title {
+            flex: 1;
+            text-align: center;
+        }
+        
+        .header-title-main {
+            font-size: 22px;
+            font-family: 'Pixelify Sans', cursive;
+            font-weight: 700;
+            letter-spacing: 1px;
+            background: linear-gradient(180deg, #4A5565 0%, #4A5565 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .header-title-sub {
+            font-size: 12px;
+            font-family: 'Jersey 20', cursive;
+            color: #6A7282;
+        }
+        
+        .coin-badge {
+            min-width: 110px;
+            height: 40px;
+            border-radius: 4px;
+            background: #FFFFFF;
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 12px;
+            font-family: 'Pixelify Sans', cursive;
+            font-size: 14px;
+            gap: 6px;
+        }
+        
+        .coin-badge img {
+            width: 20px;
+            height: 20px;
+        }
+        
+        .coin-value {
+            font-weight: 700;
+            background: linear-gradient(180deg, #F59E0B 0%, #D97706 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* 顶部小店展示图 */
+        .shop-hero {
+            position: absolute;
+            left: 20px;
+            right: 20px;
+            top: 88px;
+            height: 150px;
+            border-radius: 4px;
+            background: #FFEFD6;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+        }
+        
+        .shop-hero-inner {
+            position: absolute;
+            inset: 0;
+            background-image: url('./assets/CodeBubbyAssets/3_129/56.svg');
+            background-repeat: no-repeat;
+            background-position: center bottom;
+            background-size: 160px auto;
+        }
+        
+        /* Tab 切换 */
+        .tabs {
+            position: absolute;
+            left: 20px;
+            right: 20px;
+            top: 252px;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.7);
+        }
+        
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding-bottom: 8px;
+            font-size: 14px;
+            font-family: 'Pixelify Sans', cursive;
+            color: #A0AEC0;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .tab.active {
+            color: #1E2939;
+            font-weight: 700;
+        }
+        
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            left: 20%;
+            right: 20%;
+            bottom: -2px;
+            height: 3px;
+            border-radius: 999px;
+            background: #43D1CA;
+        }
+        
+        /* 商品列表 */
+        .items-scroll {
+            position: absolute;
+            left: 20px;
+            right: 20px;
+            top: 272px;
+            bottom: 24px;
+            overflow-y: auto;
+            padding-right: 6px;
+        }
+        
+        .shop-card {
+            display: flex;
+            align-items: center;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            border-radius: 4px;
+            background: #FFFFFF;
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
+        }
+        
+        .shop-card-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 4px;
+            background: #FFE08A;
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-size: 26px;
+        }
+        
+        .shop-card-icon.energy {
+            background: #FFB6C1;
+        }
+        
+        .shop-card-icon.ticket {
+            background: #BEE3F8;
+        }
+        
+        .shop-card-content {
+            flex: 1;
+        }
+        
+        .shop-card-title {
+            font-size: 14px;
+            font-family: 'Pixelify Sans', cursive;
+            color: #1E2939;
+            margin-bottom: 2px;
+        }
+        
+        .shop-card-desc {
+            font-size: 11px;
+            font-family: 'Jersey 20', cursive;
+            color: #6A7282;
+            margin-bottom: 4px;
+        }
+        
+        .shop-card-meta {
+            font-size: 11px;
+            font-family: 'Pixelify Sans', cursive;
+            color: #A0AEC0;
+        }
+        
+        .shop-card-price {
+            min-width: 90px;
+            height: 32px;
+            border-radius: 16px;
+            background: #43D1CA;
+            color: #FFFFFF;
+            font-size: 13px;
+            font-family: 'Pixelify Sans', cursive;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 10px;
+            cursor: pointer;
+        }
+        
+        .shop-card-price span {
+            margin-left: 4px;
+        }
+        
+        /* 滚动条样式 */
+        .items-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        .items-scroll::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 2px;
+        }
+        
+        .items-scroll::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 2px;
+        }
+        
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .app-container {
+                width: 100vw;
+                height: 100vh;
+                max-width: 402px;
+                max-height: 874px;
+                border-radius: 0;
+                margin: 0;
+            }
+        }
+        
+        /* Google Fonts */
+        @import url('https://fonts.googleapis.com/css2?family=Jersey+20&family=Jersey+25&family=Inter:wght@400&family=Pixelify+Sans:wght@400;500;700&display=swap');
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="background"></div>
+        
+        <!-- 顶部导航栏 -->
+        <div class="header">
+            <div class="back-btn" onclick="goBack()">
+                <img src="./assets/CodeBubbyAssets/29_1068/1.svg" alt="返回">
+            </div>
+            
+            <div class="header-title">
+                <div class="header-title-main">SHOP</div>
+                <div class="header-title-sub">Collect items and boosts</div>
+            </div>
+            
+            <div class="coin-badge">
+                <img src="./assets/CodeBubbyAssets/3_129/43.svg" alt="coin">
+                <span class="coin-value" id="coinValue">1922,0</span>
+            </div>
+        </div>
+        
+        <!-- 顶部小店展示 -->
+        <div class="shop-hero">
+            <div class="shop-hero-inner"></div>
+        </div>
+        
+        <!-- Tabs -->
+        <div class="tabs">
+            <div class="tab active">Featured</div>
+            <div class="tab">Items</div>
+        </div>
+        
+        <!-- 商品列表 -->
+        <div class="items-scroll">
+            <div class="shop-card">
+                <div class="shop-card-icon">⭐</div>
+                <div class="shop-card-content">
+                    <div class="shop-card-title">Energy booster</div>
+                    <div class="shop-card-desc">Double today's walking exp for 30 minutes.</div>
+                    <div class="shop-card-meta">Limited x1 per day</div>
+                </div>
+                <button class="shop-card-price" onclick="buyItem('Energy booster', 200)">
+                    200
+                    <span>🪙</span>
+                </button>
+            </div>
+            
+            <div class="shop-card">
+                <div class="shop-card-icon energy">⚡</div>
+                <div class="shop-card-content">
+                    <div class="shop-card-title">Speed shoes</div>
+                    <div class="shop-card-desc">Turn every 1 km into extra 50 exp.</div>
+                    <div class="shop-card-meta">Best for long walks</div>
+                </div>
+                <button class="shop-card-price" onclick="buyItem('Speed shoes', 350)">
+                    350
+                    <span>🪙</span>
+                </button>
+            </div>
+            
+            <div class="shop-card">
+                <div class="shop-card-icon ticket">🎫</div>
+                <div class="shop-card-content">
+                    <div class="shop-card-title">Mystery ticket</div>
+                    <div class="shop-card-desc">Unlock a random mysterious item on the map.</div>
+                    <div class="shop-card-meta">You will get at least 1 rare item</div>
+                </div>
+                <button class="shop-card-price" onclick="buyItem('Mystery ticket', 500)">
+                    500
+                    <span>🪙</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function goBack() {
+            console.log('返回宠物主页');
+            window.location.href = 'page5.html';
+        }
+        
+        // 简单购买逻辑示意
+        function buyItem(name, cost) {
+            const valueEl = document.getElementById('coinValue');
+            const current = parseInt((valueEl.textContent || '0').replace(/[^0-9]/g, ''), 10) || 0;
+            if (current < cost) {
+                alert('金币不足，无法购买～');
+                return;
+            }
+            const newValue = current - cost;
+            valueEl.textContent = newValue.toLocaleString('en-US').replace(/,/g, ',');
+            alert(`已购买：${name}`);
+        }
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>行程路线 - Find</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Pixelify Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        
+        .app-container {
+            width: 402px;
+            height: 874px;
+            position: relative;
+            background: #C9F1FF;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            border-radius: 40px;
+            overflow: hidden;
+            margin: 20px;
+        }
+        
+        /* 顶部整块像素地图区域 */
+        .map-section {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 540px;
+            background: #7BB673;
+            overflow: hidden;
+        }
+        
+        .map-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            image-rendering: pixelated;
+        }
+        
+        /* 左上返回箭头 */
+        .map-back-btn {
+            position: absolute;
+            left: 16px;
+            top: 20px;
+            width: 40px;
+            height: 40px;
+            border-radius: 20px;
+            background: rgba(0, 0, 0, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        .map-back-btn img {
+            width: 24px;
+            height: 24px;
+        }
+        
+        /* 右上 Today's Walk 卡片 */
+        .today-card {
+            position: absolute;
+            right: 20px;
+            top: 24px;
+            min-width: 130px;
+            padding: 8px 12px;
+            border-radius: 12px;
+            background: #FFFFFF;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+            font-family: 'Pixelify Sans', cursive;
+        }
+        
+        .today-label {
+            font-size: 12px;
+            color: #6A7282;
+            margin-bottom: 2px;
+        }
+        
+        .today-distance {
+            font-size: 18px;
+            font-weight: 700;
+            background: linear-gradient(180deg, #5ACD7C 0%, #0992FF 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* 地图上地点名白色标签 */
+        .map-location-label {
+            position: absolute;
+            left: 50%;
+            bottom: 72px;
+            transform: translateX(-50%);
+            padding: 8px 18px;
+            border-radius: 16px;
+            background: #FFFFFF;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+            font-size: 14px;
+            font-family: 'Pixelify Sans', cursive;
+            color: #1E2939;
+        }
+        
+        /* 地图上的编号点（简单示意几个） */
+        .map-point {
+            position: absolute;
+            width: 26px;
+            height: 26px;
+            border-radius: 13px;
+            background: #FF4B4B;
+            border: 2px solid #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-family: 'Pixelify Sans', cursive;
+            color: #FFFFFF;
+        }
+        
+        .map-point.p1 { left: 60px; top: 360px; }
+        .map-point.p2 { left: 110px; top: 390px; }
+        .map-point.p3 { left: 170px; top: 340px; }
+        .map-point.p4 { right: 70px; top: 320px; }
+        
+        /* 底部白色内容区域 */
+        .bottom-panel {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 360px;
+            background: #F5FBFF;
+            border-top-left-radius: 24px;
+            border-top-right-radius: 24px;
+            box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.15);
+            padding: 16px 18px 18px;
+        }
+        
+        /* Tab 区域 */
+        .tabs {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 2px solid #E0F0FF;
+            margin-bottom: 12px;
+        }
+        
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding-bottom: 8px;
+            font-size: 14px;
+            font-family: 'Pixelify Sans', cursive;
+            color: #A0AEC0;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .tab.active {
+            color: #1E2939;
+            font-weight: 700;
+        }
+        
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            left: 15%;
+            right: 15%;
+            bottom: -2px;
+            height: 3px;
+            border-radius: 999px;
+            background: #43D1CA;
+        }
+        
+        /* 解锁卡片列表 */
+        .items-scroll {
+            margin-top: 8px;
+            height: 260px;
+            overflow-y: auto;
+            padding-right: 6px;
+        }
+        
+        .item-card {
+            display: flex;
+            align-items: center;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            border-radius: 16px;
+            background: #FFFFFF;
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
+        }
+        
+        .item-card.locked {
+            opacity: 0.55;
+        }
+        
+        .item-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: #FFCF4B;
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-size: 22px;
+        }
+        
+        .item-icon.treasure {
+            background: #FFB347;
+        }
+        
+        .item-content {
+            flex: 1;
+        }
+        
+        .item-title {
+            font-size: 14px;
+            font-family: 'Pixelify Sans', cursive;
+            color: #1E2939;
+            margin-bottom: 2px;
+        }
+        
+        .item-subtitle {
+            font-size: 11px;
+            font-family: 'Jersey 20', cursive;
+            color: #6A7282;
+        }
+        
+        .item-distance {
+            font-size: 12px;
+            font-family: 'Pixelify Sans', cursive;
+            color: #43B37D;
+            margin-top: 2px;
+        }
+        
+        .item-lock {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: #E2E8F0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: #6A7282;
+            margin-left: 8px;
+        }
+        
+        /* 滚动条样式 */
+        .items-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        .items-scroll::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 2px;
+        }
+        
+        .items-scroll::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 2px;
+        }
+        
+        /* Discussion Area 区域 */
+        .discussion-scroll {
+            margin-top: 8px;
+            height: 220px;
+            overflow-y: auto;
+            padding-right: 6px;
+        }
+        
+        .chat-message {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+        
+        .chat-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 16px;
+            background: #FFE97A;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            margin-right: 8px;
+        }
+        
+        .chat-avatar.secondary {
+            background: #FFCFEC;
+        }
+        
+        .chat-bubble {
+            max-width: 240px;
+            background: #FFFFFF;
+            border-radius: 14px;
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
+            padding: 8px 10px;
+            font-size: 12px;
+            font-family: 'Jersey 20', cursive;
+            color: #1E2939;
+        }
+        
+        .chat-name {
+            font-size: 11px;
+            font-family: 'Pixelify Sans', cursive;
+            margin-bottom: 2px;
+            color: #6A7282;
+        }
+        
+        .chat-row-right {
+            justify-content: flex-end;
+        }
+        
+        .chat-bubble-right {
+            background: #7CD55B;
+            color: #FFFFFF;
+        }
+        
+        /* 输入栏 */
+        .chat-input-bar {
+            margin-top: 10px;
+            height: 44px;
+            background: #FFFFFF;
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            padding: 0 10px 0 14px;
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
+        }
+        
+        .chat-input-icon {
+            width: 22px;
+            height: 22px;
+            margin-right: 10px;
+        }
+        
+        .chat-input {
+            flex: 1;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 12px;
+            font-family: 'Jersey 20', cursive;
+            color: #4A5565;
+        }
+        
+        .chat-send-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 16px;
+            border: none;
+            background: #43D1CA;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: white;
+            font-size: 16px;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .app-container {
+                width: 100vw;
+                height: 100vh;
+                max-width: 402px;
+                max-height: 874px;
+                border-radius: 0;
+                margin: 0;
+            }
+        }
+        
+        /* 添加Google Fonts */
+        @import url('https://fonts.googleapis.com/css2?family=Jersey+20&family=Jersey+25&family=Inter:wght@400&family=Pixelify+Sans:wght@400;500;700&display=swap');
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 上半部分：像素地图 -->
+        <div class="map-section">
+            <img class="map-image" src="./assets/IMG_6125_1-867c2fb8-97a9-41c9-b775-f7bcd77078d4.png" alt="Yuen Chau Kok Park 地图">
+            
+            <div class="map-back-btn" onclick="goBack()">
+                <img src="./assets/CodeBubbyAssets/29_1068/1.svg" alt="返回">
+            </div>
+            
+            <div class="today-card">
+                <div class="today-label">Today's Walk</div>
+                <div class="today-distance" id="todayDistance">1.8 km</div>
+            </div>
+            
+            <!-- 若干地图打点（示意） -->
+            <div class="map-point p1">1</div>
+            <div class="map-point p2">3</div>
+            <div class="map-point p3">7</div>
+            <div class="map-point p4">12</div>
+            
+            <div class="map-location-label">
+                Yuen chau Kok Park
+            </div>
+        </div>
+        
+        <!-- 下半部分：解锁物品与讨论区 -->
+        <div class="bottom-panel">
+            <div class="tabs">
+                <div class="tab active" data-tab="items">Items to be unlocked</div>
+                <div class="tab" data-tab="discussion">Discussion Area</div>
+            </div>
+            
+            <!-- Items tab 内容 -->
+            <div class="items-scroll" id="itemsPanel">
+                <!-- 已解锁物品 A -->
+                <div class="item-card">
+                    <div class="item-icon">?</div>
+                    <div class="item-content">
+                        <div class="item-title">Mysterious items A</div>
+                        <div class="item-subtitle">This area was discovered</div>
+                        <div class="item-distance">120 m</div>
+                    </div>
+                </div>
+                
+                <!-- 已解锁物品 B -->
+                <div class="item-card">
+                    <div class="item-icon treasure">💰</div>
+                    <div class="item-content">
+                        <div class="item-title">Mysterious items B</div>
+                        <div class="item-subtitle">This area was discovered</div>
+                        <div class="item-distance">350 m</div>
+                    </div>
+                </div>
+                
+                <!-- 未解锁占位 C -->
+                <div class="item-card locked">
+                    <div class="item-icon">🧪</div>
+                    <div class="item-content">
+                        <div class="item-title">Mysterious items C</div>
+                        <div class="item-subtitle">Walk more to unlock this area</div>
+                    </div>
+                    <div class="item-lock">🔒</div>
+                </div>
+                
+                <!-- 未解锁占位 D -->
+                <div class="item-card locked">
+                    <div class="item-icon">📜</div>
+                    <div class="item-content">
+                        <div class="item-title">Mysterious items D</div>
+                        <div class="item-subtitle">Walk more to unlock this area</div>
+                    </div>
+                    <div class="item-lock">🔒</div>
+                </div>
+            </div>
+            
+            <!-- Discussion tab 内容 -->
+            <div class="discussion-scroll" id="discussionPanel" style="display: none;">
+                <div class="chat-message">
+                    <div class="chat-avatar">🙂</div>
+                    <div class="chat-bubble">
+                        <div class="chat-name">Fern</div>
+                        <div>Let's take a photo here!</div>
+                    </div>
+                </div>
+                
+                <div class="chat-message chat-row-right">
+                    <div class="chat-bubble chat-bubble-right">
+                        <div class="chat-name" style="color: rgba(255,255,255,0.85);">You</div>
+                        <div>I agree !</div>
+                    </div>
+                </div>
+                
+                <div class="chat-message">
+                    <div class="chat-avatar secondary">🐙</div>
+                    <div class="chat-bubble">
+                        <div class="chat-name">Evan</div>
+                        <div>The scenery here is truly beautiful!</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chat-input-bar" id="chatInputBar" style="display: none;">
+                <img class="chat-input-icon" src="./assets/CodeBubbyAssets/3_129/43.svg" alt="mic">
+                <input class="chat-input" id="chatInput" placeholder="Input message..." />
+                <button class="chat-send-btn" onclick="sendChatMessage()">➤</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function goBack() {
+            console.log('返回第六页');
+            window.location.href = 'page6.html';
+        }
+        
+        // Tabs 切换
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const target = tab.getAttribute('data-tab');
+                
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                const itemsPanel = document.getElementById('itemsPanel');
+                const discussionPanel = document.getElementById('discussionPanel');
+                const chatBar = document.getElementById('chatInputBar');
+                
+                if (target === 'discussion') {
+                    itemsPanel.style.display = 'none';
+                    discussionPanel.style.display = 'block';
+                    chatBar.style.display = 'flex';
+                } else {
+                    itemsPanel.style.display = 'block';
+                    discussionPanel.style.display = 'none';
+                    chatBar.style.display = 'none';
+                }
+            });
+        });
+        
+        // 发送一条简单的本地消息
+        function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const text = (input.value || '').trim();
+            if (!text) return;
+            
+            const panel = document.getElementById('discussionPanel');
+            const msg = document.createElement('div');
+            msg.className = 'chat-message chat-row-right';
+            msg.innerHTML = `
+                <div class="chat-bubble chat-bubble-right">
+                    <div class="chat-name" style="color: rgba(255,255,255,0.85);">You</div>
+                    <div>${text}</div>
+                </div>
+            `;
+            panel.appendChild(msg);
+            panel.scrollTop = panel.scrollHeight;
+            input.value = '';
+        }
+        
+        // ESC 键返回
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                goBack();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>APP 成就 - Achive</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Pixelify Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        
+        .app-container {
+            width: 402px;
+            height: 874px;
+            position: relative;
+            background: #FFF7D9;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            border-radius: 40px;
+            overflow: hidden;
+            margin: 20px;
+        }
+        
+        .background {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, #FFF7D9 0%, #FFF0C2 35%, #FFF7D9 100%);
+        }
+        
+        /* 顶部标题栏 */
+        .header {
+            position: absolute;
+            left: 16px;
+            right: 16px;
+            top: 18px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .back-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 20px;
+            background: #FFFFFF;
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        
+        .back-btn img {
+            width: 22px;
+            height: 22px;
+        }
+        
+        .header-text {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header-title {
+            font-size: 24px;
+            font-family: 'Pixelify Sans', cursive;
+            font-weight: 700;
+            background: linear-gradient(180deg, #4A5565 0%, #4A5565 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .header-subtitle {
+            font-size: 11px;
+            font-family: 'Jersey 20', cursive;
+            color: #6A7282;
+        }
+        
+        /* 搜索框 */
+        .search-bar {
+            position: absolute;
+            left: 16px;
+            right: 16px;
+            top: 84px;
+            height: 40px;
+            background: #FFFFFF;
+            border-radius: 10px;
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
+            display: flex;
+            align-items: center;
+            padding: 0 12px;
+        }
+        
+        .search-icon {
+            width: 18px;
+            height: 18px;
+            margin-right: 8px;
+        }
+        
+        .search-input {
+            flex: 1;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 12px;
+            font-family: 'Jersey 20', cursive;
+            color: #6A7282;
+        }
+        
+        /* 分类卡片区域 */
+        .category-grid {
+            position: absolute;
+            left: 16px;
+            right: 16px;
+            top: 136px;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-gap: 10px;
+        }
+        
+        .category-card {
+            height: 120px;
+            border-radius: 8px;
+            background: #FFFFFF;
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
+            padding: 10px;
+            position: relative;
+        }
+        
+        .category-card.birds {
+            background: linear-gradient(180deg, #FFE3E5 0%, #FFD0D6 100%);
+        }
+        
+        .category-card.plants {
+            background: linear-gradient(180deg, #E7F7E7 0%, #D4F0D4 100%);
+        }
+        
+        .category-card.marine {
+            background: linear-gradient(180deg, #E4F4FF 0%, #D0EAFF 100%);
+        }
+        
+        .category-card.insects {
+            background: linear-gradient(180deg, #FFF3D5 0%, #FFE4A8 100%);
+        }
+        
+        .category-title {
+            font-size: 16px;
+            font-family: 'Pixelify Sans', cursive;
+            color: #1E2939;
+            margin-top: 28px;
+        }
+        
+        .category-badge {
+            position: absolute;
+            right: 8px;
+            top: 8px;
+            min-width: 48px;
+            padding: 3px 6px;
+            border-radius: 8px;
+            background: #FFFFFF;
+            font-size: 11px;
+            font-family: 'Pixelify Sans', cursive;
+            text-align: center;
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+        }
+        
+        .category-progress-bar {
+            position: absolute;
+            left: 10px;
+            right: 10px;
+            bottom: 24px;
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.8);
+            overflow: hidden;
+        }
+        
+        .category-progress-inner {
+            height: 100%;
+            width: 60%;
+            border-radius: 999px;
+        }
+        
+        .category-progress-inner.birds {
+            background: #FF8A8A;
+            width: 67%;
+        }
+        
+        .category-progress-inner.plants {
+            background: #86C46A;
+            width: 75%;
+        }
+        
+        .category-progress-inner.marine {
+            background: #7CC0FF;
+            width: 40%;
+        }
+        
+        .category-progress-inner.insects {
+            background: #FFD76A;
+            width: 56%;
+        }
+        
+        .category-percent {
+            position: absolute;
+            left: 10px;
+            bottom: 8px;
+            font-size: 10px;
+            font-family: 'Pixelify Sans', cursive;
+            color: #4A5565;
+        }
+        
+        /* Recent Discover 标题 */
+        .recent-title {
+            position: absolute;
+            left: 16px;
+            right: 16px;
+            top: 392px;
+            font-size: 14px;
+            font-family: 'Pixelify Sans', cursive;
+            color: #4A5565;
+        }
+        
+        /* 最近发现列表 */
+        .recent-list {
+            position: absolute;
+            left: 16px;
+            right: 16px;
+            top: 416px;
+            bottom: 16px;
+            overflow-y: auto;
+            padding-right: 6px;
+        }
+        
+        .discover-card {
+            display: flex;
+            align-items: center;
+            padding: 8px 10px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            background: #FFFFFF;
+            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
+        }
+        
+        .discover-thumb {
+            width: 60px;
+            height: 48px;
+            border-radius: 6px;
+            background: #E5E7EB;
+            margin-right: 10px;
+            overflow: hidden;
+        }
+        
+        .discover-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .discover-info {
+            flex: 1;
+        }
+        
+        .discover-name {
+            font-size: 13px;
+            font-family: 'Pixelify Sans', cursive;
+            color: #1E2939;
+            margin-bottom: 2px;
+        }
+        
+        .discover-stars {
+            font-size: 12px;
+            color: #F6B100;
+        }
+        
+        .discover-status {
+            min-width: 80px;
+            height: 28px;
+            border-radius: 6px;
+            background: #FFCA28;
+            font-size: 12px;
+            font-family: 'Pixelify Sans', cursive;
+            font-weight: 700;
+            color: #1E2939;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 8px;
+        }
+        
+        .discover-card.locked {
+            opacity: 0.55;
+        }
+        
+        .discover-card.locked .discover-status {
+            background: #E2E8F0;
+            color: #6A7282;
+        }
+        
+        /* 滚动条 */
+        .recent-list::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        .recent-list::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 2px;
+        }
+        
+        .recent-list::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 2px;
+        }
+        
+        @media (max-width: 768px) {
+            .app-container {
+                width: 100vw;
+                height: 100vh;
+                max-width: 402px;
+                max-height: 874px;
+                border-radius: 0;
+                margin: 0;
+            }
+        }
+        
+        @import url('https://fonts.googleapis.com/css2?family=Jersey+20&family=Jersey+25&family=Inter:wght@400&family=Pixelify+Sans:wght@400;500;700&display=swap');
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="background"></div>
+        
+        <!-- 顶部标题栏 -->
+        <div class="header">
+            <div class="back-btn" onclick="goBack()">
+                <img src="./assets/CodeBubbyAssets/29_1068/1.svg" alt="返回">
+            </div>
+            <div class="header-text">
+                <div class="header-title">Achive</div>
+                <div class="header-subtitle">Collecting the biodiversity of Hong Kong</div>
+            </div>
+        </div>
+        
+        <!-- 搜索框 -->
+        <div class="search-bar">
+            <img class="search-icon" src="./assets/CodeBubbyAssets/5_1679/6.svg" alt="搜索">
+            <input class="search-input" placeholder="Search" />
+        </div>
+        
+        <!-- 分类卡片 -->
+        <div class="category-grid">
+            <div class="category-card birds">
+                <div class="category-badge">8/12</div>
+                <div class="category-title">Birds</div>
+                <div class="category-progress-bar">
+                    <div class="category-progress-inner birds"></div>
+                </div>
+                <div class="category-percent">67% / 100%</div>
+            </div>
+            
+            <div class="category-card plants">
+                <div class="category-badge">15/20</div>
+                <div class="category-title">Plants</div>
+                <div class="category-progress-bar">
+                    <div class="category-progress-inner plants"></div>
+                </div>
+                <div class="category-percent">75% / 100%</div>
+            </div>
+            
+            <div class="category-card marine">
+                <div class="category-badge">6/15</div>
+                <div class="category-title">Marine Life</div>
+                <div class="category-progress-bar">
+                    <div class="category-progress-inner marine"></div>
+                </div>
+                <div class="category-percent">40% / 100%</div>
+            </div>
+            
+            <div class="category-card insects">
+                <div class="category-badge">10/18</div>
+                <div class="category-title">Insects</div>
+                <div class="category-progress-bar">
+                    <div class="category-progress-inner insects"></div>
+                </div>
+                <div class="category-percent">56% / 100%</div>
+            </div>
+        </div>
+        
+        <!-- Recent Discover -->
+        <div class="recent-title">Recent Discover</div>
+        
+        <div class="recent-list">
+            <div class="discover-card">
+                <div class="discover-thumb">
+                    <img src="./assets/CodeBubbyAssets/3_129/54.png" alt="White Heron">
+                </div>
+                <div class="discover-info">
+                    <div class="discover-name">White Heron</div>
+                    <div class="discover-stars">★★★☆☆</div>
+                </div>
+                <div class="discover-status">Collected</div>
+            </div>
+            
+            <div class="discover-card">
+                <div class="discover-thumb">
+                    <img src="./assets/CodeBubbyAssets/3_129/59.png" alt="Rhododendron">
+                </div>
+                <div class="discover-info">
+                    <div class="discover-name">Rhododendron</div>
+                    <div class="discover-stars">★★☆☆☆</div>
+                </div>
+                <div class="discover-status">Collected</div>
+            </div>
+            
+            <div class="discover-card">
+                <div class="discover-thumb"></div>
+                <div class="discover-info">
+                    <div class="discover-name">Black Kite</div>
+                    <div class="discover-stars">★★★☆☆</div>
+                </div>
+                <div class="discover-status">Collected</div>
+            </div>
+            
+            <div class="discover-card">
+                <div class="discover-thumb"></div>
+                <div class="discover-info">
+                    <div class="discover-name">Bubalus Bubalis</div>
+                    <div class="discover-stars">★★☆☆☆</div>
+                </div>
+                <div class="discover-status">Collected</div>
+            </div>
+            
+            <div class="discover-card">
+                <div class="discover-thumb"></div>
+                <div class="discover-info">
+                    <div class="discover-name">Muntiacus Vaginalis</div>
+                    <div class="discover-stars">★★★☆☆</div>
+                </div>
+                <div class="discover-status">Collected</div>
+            </div>
+            
+            <div class="discover-card locked">
+                <div class="discover-thumb"></div>
+                <div class="discover-info">
+                    <div class="discover-name">???</div>
+                    <div class="discover-stars">☆☆☆☆☆</div>
+                </div>
+                <div class="discover-status">Not Found</div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function goBack() {
+            console.log('返回宠物主页');
+            window.location.href = 'page5.html';
+        }
+    </script>
+</body>
+</html>
+
